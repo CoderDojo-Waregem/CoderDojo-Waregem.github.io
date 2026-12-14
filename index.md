@@ -1,5 +1,11 @@
 ---
 layout: default
+description: Gratis maandelijkse programmeerworkshops voor jongeren van 7 tot 17 jaar in Bibliotheek Waregem.
+image:
+  path: /assets/20260523_groepsfoto.jpg
+  width: 1400
+  height: 698
+  alt: Groepsfoto van CoderDojo Waregem
 ---
 
 # Welkom bij CoderDojo Waregem
