@@ -1,26 +1,79 @@
 {%- assign current = site.data.edities[0] -%}
-{%- assign next_edition = nil -%}
-{%- for e in current.editions -%}
-  {%- if e.register -%}
-    {%- assign next_edition = e -%}
-    {%- break -%}
-  {%- endif -%}
-{%- endfor -%}
-{%- unless next_edition -%}
-  {%- for e in current.editions -%}
-    {%- unless e.photos or e.cancelled -%}
-      {%- assign next_edition = e -%}
-      {%- break -%}
-    {%- endunless -%}
-  {%- endfor -%}
-{%- endunless -%}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign next_with_register = nil -%}
+{%- assign next_fallback = nil -%}
+{%- capture editions_json -%}[{%- for e in current.editions -%}
+  {%- assign iso = e.date | date: "%Y-%m-%d" -%}
+  {%- unless e.photos or e.cancelled -%}
+    {%- if iso > today -%}
+      {%- if e.register and next_with_register == nil -%}{%- assign next_with_register = e -%}{%- endif -%}
+      {%- if next_fallback == nil -%}{%- assign next_fallback = e -%}{%- endif -%}
+    {%- endif -%}
+  {%- endunless -%}
+  {%- unless forloop.first -%},{%- endunless -%}
+  {"date":{{ iso | jsonify }},"time":{{ e.time | default: current.default_time | jsonify }},"register":{% if e.register %}true{% else %}false{% endif %},"photos":{% if e.photos %}true{% else %}false{% endif %},"cancelled":{% if e.cancelled %}true{% else %}false{% endif %}}
+{%- endfor -%}]{%- endcapture -%}
+{%- assign next_edition = next_with_register -%}
+{%- unless next_edition -%}{%- assign next_edition = next_fallback -%}{%- endunless -%}
 <div class="site-actions">
-{%- if next_edition %}
-<div class="next-dojo"><strong>Volgende Dojo:</strong> {{ next_edition.date }} ({{ next_edition.time | default: current.default_time }})</div>
-{%- endif %}
+<div class="next-dojo" data-next-dojo{% unless next_edition %} hidden{% endunless %}><strong>Volgende Dojo:</strong> <span data-next-dojo-text>{% if next_edition %}{% include nl-date.html date=next_edition.date %} ({{ next_edition.time | default: current.default_time }}){% endif %}</span></div>
 <div class="site-actions-buttons">
 <a href="#coderwanneer">Inschrijven</a>
 <a href="#coderwaar">Contacteer ons</a>
 <a href="#coderkata" class="site-actions-alt">Opdrachten</a>
 </div>
 </div>
+<script>
+(function () {
+  var editions = {{ editions_json | replace: "</", "<\/" }};
+  function getTodayBrussels() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Brussels",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      var y = "", m = "", d = "";
+      parts.forEach(function (p) {
+        if (p.type === "year") y = p.value;
+        if (p.type === "month") m = p.value;
+        if (p.type === "day") d = p.value;
+      });
+      if (y && m && d) return y + "-" + m + "-" + d;
+    } catch (e) {}
+    var now = new Date();
+    var mm = String(now.getMonth() + 1).padStart(2, "0");
+    var dd = String(now.getDate()).padStart(2, "0");
+    return now.getFullYear() + "-" + mm + "-" + dd;
+  }
+  function formatNlDate(iso) {
+    try {
+      return new Intl.DateTimeFormat("nl-BE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }).format(new Date(iso + "T00:00:00Z"));
+    } catch (e) {
+      return iso;
+    }
+  }
+  var today = getTodayBrussels();
+  var upcoming = editions.filter(function (e) {
+    return !e.cancelled && !e.photos && e.date > today;
+  });
+  var next = upcoming.find(function (e) { return e.register; }) || upcoming[0] || null;
+  var box = document.querySelector("[data-next-dojo]");
+  var text = document.querySelector("[data-next-dojo-text]");
+  if (!box || !text) return;
+  if (next) {
+    text.textContent = formatNlDate(next.date) + " (" + next.time + ")";
+    box.hidden = false;
+  } else {
+    text.textContent = "";
+    box.hidden = true;
+  }
+})();
+</script>

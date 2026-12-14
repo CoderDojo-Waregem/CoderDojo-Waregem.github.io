@@ -1,0 +1,5 @@
+{%- assign nl_days = "zondag,maandag,dinsdag,woensdag,donderdag,vrijdag,zaterdag" | split: "," -%}
+{%- assign nl_months = ",januari,februari,maart,april,mei,juni,juli,augustus,september,oktober,november,december" | split: "," -%}
+{%- assign d_w = include.date | date: "%w" | plus: 0 -%}
+{%- assign d_m = include.date | date: "%-m" | plus: 0 -%}
+{{- nl_days[d_w] }} {{ include.date | date: "%-d" }} {{ nl_months[d_m] }} {{ include.date | date: "%Y" -}}

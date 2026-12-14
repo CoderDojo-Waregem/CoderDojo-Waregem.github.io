@@ -7,7 +7,7 @@
 <tbody>
 {%- for e in current.editions %}
 <tr>
-<td>{% if e.cancelled %}<del>{{ e.date }}</del> ({{ e.cancelled }}){% elsif e.note %}{{ e.note }} - {{ e.date }}{% else %}{{ e.date }}{% endif %}</td>
+<td>{% if e.cancelled %}<del>{% include nl-date.html date=e.date %}</del> ({{ e.cancelled }}){% elsif e.note %}{{ e.note }} - {% include nl-date.html date=e.date %}{% else %}{% include nl-date.html date=e.date %}{% endif %}</td>
 <td>{{ e.time | default: current.default_time }}</td>
 <td>{% if e.register %}<a href="{{ e.register }}">inschrijven</a>{% elsif e.photos %}<a href="{{ e.photos }}">foto's</a>{% endif %}</td>
 </tr>
@@ -21,7 +21,7 @@
 <p class="archive-season"><strong>{{ s.season }}</strong></p>
 <ul>
 {%- for e in s.editions %}
-<li>{% if e.cancelled %}<del>{{ e.date }}, {{ e.time | default: s.default_time }}</del> ({{ e.cancelled }}){% else %}{% if e.note %}{{ e.note }} - {% endif %}{{ e.date }}, {{ e.time | default: s.default_time }}{% if e.photos %} (<a href="{{ e.photos }}">foto's</a>){% endif %}{% endif %}</li>
+<li>{% if e.cancelled %}<del>{% include nl-date.html date=e.date %}, {{ e.time | default: s.default_time }}</del> ({{ e.cancelled }}){% else %}{% if e.note %}{{ e.note }} - {% endif %}{% include nl-date.html date=e.date %}, {{ e.time | default: s.default_time }}{% if e.photos %} (<a href="{{ e.photos }}">foto's</a>){% endif %}{% endif %}</li>
 {%- endfor %}
 </ul>
 {%- endfor %}
