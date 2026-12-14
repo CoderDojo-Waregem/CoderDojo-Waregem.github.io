@@ -21,7 +21,10 @@ $(function() {
 
   $("nav ul li").on("click", "a", function(event) {
     var position = $($(this).attr("href")).offset().top;
-    $("html, body").animate({scrollTop: position}, 400);
+    window.scrollTo({
+      top: position,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    });
     $("nav ul li a").parent().removeClass("active");
     $(this).parent().addClass("active");
     event.preventDefault();
